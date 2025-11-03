@@ -1,0 +1,47 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pern_ledger
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
+  # pgadmin:
+  #   image: dpage/pgadmin4
+  #   container_name: pgadmin
+  #   environment:
+  #     PGADMIN_DEFAULT_EMAIL: admin@admin.com
+  #     PGADMIN_DEFAULT_PASSWORD: postgres
+  #   ports:
+  #     - "5050:80"
+  #   volumes:
+  #     - pgadmin_data:/var/lib/pgadmin
+  #   depends_on:
+  #     - db
+
+  backend:
+    build: ./backend
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/pern_ledger
+      - JWT_SECRET=change_me
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      - db
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_API_URL=http://localhost:4000/api
+    ports:
+      - '5173:5173'
+
+volumes:
+  db-data:
+  # pgadmin_data:
